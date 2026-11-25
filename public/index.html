@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AeroFleet Manager</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css?v=2">
+<script src="app.js?v=2" defer></script>
+</head>
+<body>
+<header><strong>✈ AEROFLEET <small>MANAGER</small></strong><button id="logout" hidden>Cerrar sesión</button></header>
+<main>
+<section id="access" class="panel login">
+<p class="eyebrow">CONTROL DE FLOTA / ACCESO</p><h1>Tu flota, bajo control.</h1><p>Inicia sesión para administrar tus aeronaves.</p>
+<form id="login">
+<label>Nombre (solo para cuenta nueva)<input id="signupName" maxlength="100" autocomplete="name" placeholder="Nombre completo"></label>
+<label>Correo electrónico<input id="email" type="email" autocomplete="email" required></label>
+<label>Contraseña<input id="password" type="password" minlength="8" autocomplete="current-password" required></label>
+<button type="submit">Iniciar sesión</button><button id="register" type="button" class="secondary">Crear cuenta</button>
+</form></section>
+<section id="dashboard" hidden>
+<section class="panel admin-welcome"><p class="eyebrow">CENTRO DE OPERACIONES / ADMINISTRACIÓN</p><h1 id="greeting">Bienvenido</h1><p>Bienvenido al centro de administración y supervisión de flota aérea.</p>
+<div class="admin-profile"><div class="admin-avatar">✈</div><div><strong>Administrador de flota</strong><p id="account"></p><small>Departamento de operaciones aéreas</small></div></div>
+<div class="admin-session"><span class="active-session">● Sesión activa</span><span>Acceso autenticado</span></div><p id="clock"></p><button id="profileButton" type="button" class="secondary">Editar perfil</button>
+<form id="profileForm" hidden><label>Nombre del administrador<input id="profileName" maxlength="100" required></label><button type="submit">Guardar perfil</button></form></section>
+<div class="admin-stats">
+<article class="admin-stat"><span>Flota total</span><strong id="total">0</strong></article>
+<article class="admin-stat stat-operational"><span>Operativos</span><strong id="operational">0</strong></article>
+<article class="admin-stat stat-maintenance"><span>Mantenimiento</span><strong id="maintenance">0</strong></article>
+<article class="admin-stat stat-stored"><span>Almacenados</span><strong id="stored">0</strong></article>
+<article class="admin-stat"><span>Capacidad total</span><strong id="capacity">0</strong></article>
+<article class="admin-stat stat-operational"><span>Disponibilidad</span><strong id="availability">0%</strong></article></div>
+<section class="panel"><h2>Distribución de flota</h2><div id="distribution" class="distribution"></div><p id="legend"></p></section>
+<section class="panel"><h2>Mis aerolíneas</h2><form id="airlineForm"><label>Nombre de la aerolínea<input id="airlineName" maxlength="100" placeholder="Ej. RosasWings" required></label><button type="submit">Agregar aerolínea</button></form><div id="airlineList"></div></section>
+<section class="panel"><h2 id="formtitle">Registrar aeronave</h2><form id="aircraft"><div class="admin-fields">
+<label>Matrícula<input id="registration" maxlength="15" placeholder="XA-ABC" required></label>
+<label>Modelo<input id="model" maxlength="100" placeholder="Boeing 747-8i" required></label>
+<label>Capacidad de pasajeros<input id="seats" type="number" min="0" max="900" required></label>
+<label>Estado operativo<select id="status"><option>Operativo</option><option>Mantenimiento</option><option>Almacenado</option></select></label>
+<label>Fabricante<input id="manufacturer" maxlength="100" list="makers" placeholder="Detección automática"><datalist id="makers"><option>Boeing</option><option>Airbus</option><option>Embraer</option><option>ATR</option><option>Bombardier</option><option>McDonnell Douglas</option></datalist></label>
+<label>Aerolínea<input id="airline" maxlength="100" list="airlines" placeholder="Selecciona o escribe"><datalist id="airlines"></datalist></label>
+<label>Fotografía (URL HTTPS opcional)<input id="photo" type="url" maxlength="1000" placeholder="https://..."></label></div>
+<button id="save" type="submit">Agregar aeronave</button><button id="cancel" type="button" class="secondary" hidden>Cancelar</button></form></section>
+<section class="panel"><h2>Inventario de aeronaves</h2><div class="admin-fields">
+<label>Buscar aeronave<input id="search" placeholder="Matrícula o modelo"></label>
+<label>Fabricante<select id="makerFilter"><option value="">Todos</option></select></label>
+<label>Aerolínea<select id="airlineFilter"><option value="">Todas</option></select></label>
+<label>Ordenamiento<select id="sort"><option value="recent">Más recientes</option><option value="model">Modelo A-Z</option><option value="registration">Matrícula A-Z</option></select></label></div>
+<button id="export" type="button" class="secondary">Exportar inventario CSV</button><div id="fleet"></div></section>
+<section class="panel"><h2>Historial de modificaciones</h2><div id="history"></div></section>
+</section><p id="message" role="status" aria-live="polite"></p></main>
+<footer>AeroFleet Manager 2.0 · Centro de administración de flota</footer>
+</body></html>

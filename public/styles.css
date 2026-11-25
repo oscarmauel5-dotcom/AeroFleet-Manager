@@ -1,0 +1,491 @@
+
+:root {
+    color-scheme: dark;
+    --bg: #091323;
+    --panel: rgba(19, 36, 58, 0.82);
+    --accent: #62e3d5;
+    --muted: #b6c8dc;
+    --operational: #65d99b;
+    --maintenance: #f5cb78;
+    --stored: #92b8ef;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Fondo de BIENESTAIR y RosasWings */
+
+body {
+    margin: 0;
+    background-color: var(--bg);
+
+    background-image:
+        linear-gradient(
+            rgba(9, 19, 35, 0.20),
+            rgba(9, 19, 35, 0.40)
+        ),
+        url("./fondo.webp");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: #f1f6ff;
+    font: 16px/1.5 system-ui, sans-serif;
+    min-height: 100vh;
+}
+
+/* Encabezado */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px max(5%, calc((100% - 1100px) / 2));
+    border-bottom: 1px solid #39516b;
+    gap: 12px;
+    background: rgba(9, 19, 35, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+header strong {
+    letter-spacing: 2px;
+}
+
+small,
+.eyebrow {
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+/* Contenido principal */
+
+main {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.1;
+    margin: 12px 0;
+    text-shadow: 0 3px 12px black;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+p {
+    color: var(--muted);
+}
+
+/* Paneles transparentes */
+
+.panel,
+.stats article {
+    background: var(--panel);
+    border: 1px solid rgba(182, 200, 220, 0.25);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Inicio de sesión */
+
+.login {
+    max-width: 480px;
+    margin: 70px auto;
+    background: rgba(9, 19, 35, 0.78);
+    border: 1px solid rgba(182, 200, 220, 0.35);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Formularios */
+
+label {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-weight: 600;
+}
+
+input,
+select,
+button {
+    font: inherit;
+    border-radius: 8px;
+    padding: 11px;
+    border: 1px solid #45617b;
+    min-width: 0;
+}
+
+input,
+select {
+    background: rgba(9, 23, 39, 0.90);
+    color: white;
+    width: 100%;
+}
+
+input::placeholder {
+    color: #8b9caf;
+}
+
+/* Botones */
+
+button {
+    background: var(--accent);
+    color: #09232b;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 4px 5px 4px 0;
+    transition: filter 0.2s, background 0.2s;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+button.secondary {
+    background: #243c55;
+    color: white;
+}
+
+button.danger {
+    background: #472c3d;
+    color: #ffd0d0;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+:focus-visible {
+    outline: 3px solid #f5cb78;
+    outline-offset: 3px;
+}
+
+/* Estadísticas de flota */
+
+.stats,
+.fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stats article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stats strong {
+    display: block;
+    font-size: 32px;
+    color: var(--accent);
+}
+
+#operational {
+    color: var(--operational);
+}
+
+#maintenance {
+    color: var(--maintenance);
+}
+
+#stored {
+    color: var(--stored);
+}
+
+/* Inventario general */
+
+#fleet {
+    display: grid;
+    gap: 0;
+}
+
+/* Filtros del inventario */
+
+.fleet-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #39516b;
+}
+
+.filter-button {
+    background: rgba(36, 60, 85, 0.85);
+    color: #b6c8dc;
+    border: 1px solid #39516b;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 0;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.filter-button:hover {
+    background: #34516e;
+}
+
+.filter-button.active {
+    background: var(--accent);
+    color: #09232b;
+    border-color: var(--accent);
+}
+
+.inventory-summary {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Clasificación de aeronaves */
+
+.fleet-group {
+    background: rgba(14, 28, 46, 0.75);
+    border: 1px solid #39516b;
+    border-left: 4px solid var(--group-color);
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.group-operational {
+    --group-color: var(--operational);
+}
+
+.group-maintenance {
+    --group-color: var(--maintenance);
+}
+
+.group-stored {
+    --group-color: var(--stored);
+}
+
+.group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #39516b;
+}
+
+.group-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--group-color);
+}
+
+.group-count {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    background: #1d3047;
+    border: 1px solid var(--group-color);
+    border-radius: 8px;
+    color: var(--group-color);
+    font-weight: 700;
+}
+
+.group-empty {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Aeronaves individuales */
+
+.aircraft {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #39516b;
+    overflow-wrap: anywhere;
+}
+
+.aircraft:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.aircraft strong {
+    font-size: 16px;
+}
+
+.aircraft small {
+    display: block;
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.aircraft[data-status="Operativo"] small {
+    color: var(--operational);
+}
+
+.aircraft[data-status="Mantenimiento"] small {
+    color: var(--maintenance);
+}
+
+.aircraft[data-status="Almacenado"] small {
+    color: var(--stored);
+}
+
+.aircraft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.aircraft-actions button {
+    margin: 0;
+}
+
+/* Mensajes */
+
+#message {
+    color: #f5cb78;
+    min-height: 24px;
+    text-shadow: 0 2px 5px black;
+}
+
+/* Pie de página */
+
+footer {
+    text-align: center;
+    color: #f1f6ff;
+    padding: 24px;
+    text-shadow: 0 2px 6px black;
+}
+
+/* Diseño para tabletas */
+
+@media (max-width: 850px) {
+
+    .stats,
+    .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* Diseño para celulares */
+
+@media (max-width: 650px) {
+
+    body {
+        background-position: center;
+        background-attachment: scroll;
+    }
+
+    .fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .aircraft {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .panel,
+    .stats article {
+        padding: 14px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .stats strong {
+        font-size: 24px;
+    }
+
+    .fleet-group {
+        padding: 12px;
+    }
+
+    .group-heading h3 {
+        font-size: 15px;
+    }
+
+    .fleet-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-button {
+        font-size: 12px;
+        padding: 10px 5px;
+    }
+
+    .aircraft-actions {
+        width: 100%;
+    }
+
+    .aircraft-actions button {
+        flex: 1;
+    }
+
+    header {
+        padding: 12px;
+    }
+
+    main {
+        margin: 24px auto;
+        padding: 0 12px;
+    }
+
+    .login {
+        margin: 30px auto;
+    }
+
+}
+
+/* Pantallas pequeñas */
+
+@media (max-width: 350px) {
+
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    header strong {
+        font-size: 12px;
+    }
+
+}
+body {
+    background: linear-gradient(
+        rgba(9, 19, 35, 0.20),
+        rgba(9, 19, 35, 0.40)
+    ), url("/fondo.png") center / cover no-repeat fixed !important;
+}
