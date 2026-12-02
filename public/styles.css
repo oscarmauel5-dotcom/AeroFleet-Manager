@@ -488,4 +488,4 @@ body {
         rgba(9, 19, 35, 0.20),
         rgba(9, 19, 35, 0.40)
     ), url("/fondo.png") center / cover no-repeat fixed !important;
-}
+}.route-hidden{display:none!important}.route-nav{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px}.route-nav a{padding:10px 16px;border:1px solid #70839a;border-radius:8px;color:inherit;text-decoration:none;background:#15283d}.route-nav a.selected{border-color:#62e3d5;color:#62e3d5}.account-row{padding:12px 0;border-bottom:1px solid #70839a;overflow-wrap:anywhere}

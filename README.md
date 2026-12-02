@@ -1,22 +1,14 @@
-# AeroFleet Manager
-Aplicación académica de gestión de flotas. Node.js, Express, MongoDB y JWT. Cada usuario administra únicamente sus propios registros.
+# AeroFleet Manager 3.0 — Reto final
+Actualización del avance original. Conserva los modelos MongoDB y la interfaz CRUD existente. React 18 y React Router 5 gestionan navegación y nuevas vistas (METAR y administración); el módulo original sigue en JavaScript convencional. No es una migración integral a React.
 
-## Instalación en Windows (PowerShell)
-1. Instala Node.js LTS, MongoDB Community Server (como servicio), Git y Postman. Alternativamente usa MongoDB Atlas con un usuario de base de datos y acceso de red autorizado.
-2. Abre esta carpeta en VS Code y ejecuta `npm install`.
-3. Ejecuta `Copy-Item .env.example .env`.
-4. Genera una clave con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` y pega el resultado en JWT_SECRET dentro de .env. Para Atlas sustituye MONGODB_URI por la URI de conexión con credenciales propias.
-5. Ejecuta `npm start` y abre http://localhost:3000. No uses Live Server ni abras el HTML directamente.
-6. Crea una cuenta de prueba, inicia sesión y registra, edita y elimina aeronaves. Recarga para verificar persistencia. No uses contraseñas personales.
+## Instalación
+Node.js 22, MongoDB local o Atlas. En la carpeta del proyecto: `npm install` (genera package-lock.json actualizado), copiar `.env.example` a `.env`, configurar MONGODB_URI, JWT_SECRET aleatorio de 32 bytes o más, ADMIN_EMAIL con el correo de una cuenta propia ya registrada. `npm test` y `npm start` (compila React automáticamente). Abrir http://localhost:3000. En Windows usar npm.cmd si PowerShell bloquea npm. Para crear el administrador, registrar primero la cuenta, detener servidor, configurar ADMIN_EMAIL y reiniciar. El registro público no admite roles. No subir .env. Cambiar secretos previamente expuestos. El administrador puede bloquear/reactivar usuarios regulares; los datos de estos se conservan. El backend comprueba la cuenta en cada solicitud protegida.
 
-## GitHub y Render
-Crea un repositorio público y sube el código incluyendo .env.example y .gitignore, nunca .env ni node_modules. En Render crea un Web Service desde ese repositorio, build command `npm install`, start command `npm start`. Configura MONGODB_URI (Atlas accesible desde Render) y JWT_SECRET como variables privadas. Render asigna PORT. Autoriza en Atlas las IP de salida del servicio cuando sea posible. No publiques credenciales. Verifica la URL real asignada por Render y prueba CRUD de nuevo. GitHub Pages no ejecuta Node.js.
+## API
+POST /api/auth/register, /api/auth/login; GET/PUT /api/profile; POST /api/airlines; GET /api/catalog; GET/DELETE /api/history; GET/POST /api/aircraft; GET/PUT/DELETE /api/aircraft/:id; GET /api/weather/:icao; GET /api/admin/users; PATCH /api/admin/users/:id (disabled boolean). Rutas protegidas con Bearer JWT HS256 de 2 horas. CRUD restringido al propietario. Administración exclusiva de admin. NOAA Aviation Weather Center: https://aviationweather.gov/api/data/metar?ids=MMCN&format=json; consulta informativa, no operacional. Timeout 10 s, caché 60 s, errores 400/404/502. No requiere clave.
 
 ## Pruebas
-Importa AeroFleet.postman_collection.json en Postman. Ejecuta las solicitudes en orden con una cuenta nueva; cambia el correo de prueba si ya existe. El login guarda el token y la creación guarda el identificador. Comprueba los códigos de respuesta. La colección es una plantilla, no evidencia de ejecución.
+`npm test` usa Node test runner y solicitudes HTTP reales a Express con modelos simulados y respuestas meteorológicas simuladas. 14 casos aprobados en el entorno de preparación. No comprueba MongoDB real ni la API externa real. Importar colección Postman; usar cuenta de prueba regular, adminToken obtenido al iniciar sesión como administrador, targetUserId de una cuenta de prueba regular. METAR puede devolver 404 si no hay reporte. Probar CRUD, permisos, navegación y meteorología en local y producción; registrar capturas y resultados reales.
 
-## Video
-Muestra inicio del servidor, registro/login, alta de un Boeing 747-8i ficticio, consulta, edición, recarga y eliminación; después muestra Postman con respuestas 201, 200, 401 y 400. No muestres .env ni tokens completos. Añade enlaces reales al Word y capturas si deseas.
-
-## Alcance
-Prototipo académico, no sistema certificado para operaciones aeronáuticas. Pendiente de pruebas de integración en el entorno del estudiante. Para producción se requieren controles adicionales, como limitación de intentos de autenticación y una política de sesiones reforzada.
+## Render
+Conservar servicio existente si está autorizado. Subir código y lock generado por npm install al repositorio existente (sin .env ni node_modules). Build: npm ci; Start: npm start. Mantener MONGODB_URI y JWT_SECRET privados, añadir ADMIN_EMAIL. Verificar evento Live y URL. No se ha realizado el despliegue de esta versión. No se verificó compilación React en entorno de preparación por falta de acceso al registro npm. 

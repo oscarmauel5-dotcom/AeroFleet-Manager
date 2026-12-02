@@ -1,0 +1,27 @@
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+process.env.JWT_SECRET='test-only-secret-not-for-production-123456789';
+const jwt=require('jsonwebtoken');
+const {app,User,Aircraft,Catalog,History,fetchMetar,detectManufacturer}=require('../server');
+const id='507f1f77bcf86cd799439011', other='507f1f77bcf86cd799439012';
+const token=jwt.sign({sub:id},process.env.JWT_SECRET,{algorithm:'HS256'});
+let server, base, role='user', disabled=false, saved;
+const chain=v=>({select(){return this},sort(){return this},limit(){return this},then(resolve){return Promise.resolve(v).then(resolve)}});
+const valid={registration:'XA-ABC',model:'B747-8i',seats:400,status:'Operativo',airline:'Demo'};
+before(async()=>{User.findById=()=>chain({_id:id,role,disabled});User.find=()=>chain([{email:'demo@example.test',role}]);User.findOneAndUpdate=()=>chain({_id:other,disabled:true});Aircraft.find=()=>chain(saved?[saved]:[]);Aircraft.create=async v=>{saved={...v,_id:other};return {...saved,toObject:()=>({...saved})}};Aircraft.findOne=f=>chain(saved&&f.owner===id&&f._id===other?saved:null);Aircraft.findOneAndUpdate=(f,u)=>{saved={...saved,...u.$set};return chain(saved)};Aircraft.findOneAndDelete=()=>{const v=saved;saved=null;return Promise.resolve(v)};Catalog.updateOne=async()=>({});History.create=async()=>({});server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));base='http://127.0.0.1:'+server.address().port;});
+after(()=>new Promise(r=>server.close(r)));
+async function call(path,method='GET',body,auth=true){const r=await fetch(base+'/api'+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()};}
+test('fabricante Boeing',()=>assert.equal(detectManufacturer('B747-8i'),'Boeing'));
+test('ruta sin token',async()=>assert.equal((await call('/aircraft','GET',undefined,false)).status,401));
+test('usuario regular no administra',async()=>assert.equal((await call('/admin/users')).status,403));
+test('administrador consulta usuarios',async()=>{role='admin';assert.equal((await call('/admin/users')).status,200);role='user';});
+test('cuenta bloqueada pierde acceso',async()=>{disabled=true;assert.equal((await call('/aircraft')).status,401);disabled=false;});
+test('validación de asientos',async()=>assert.equal((await call('/aircraft','POST',{...valid,seats:-1})).status,400));
+test('CRUD crear consultar editar eliminar',async()=>{assert.equal((await call('/aircraft','POST',valid)).status,201);assert.equal((await call('/aircraft')).data.length,1);assert.equal((await call('/aircraft/'+other)).status,200);assert.equal((await call('/aircraft/'+other,'PUT',{...valid,seats:410})).data.seats,410);assert.equal((await call('/aircraft/'+id)).status,404);assert.equal((await call('/aircraft/'+other,'DELETE')).status,200);assert.equal((await call('/aircraft')).data.length,0);});
+test('ICAO inválido',async()=>assert.equal((await call('/weather/1234')).status,400));
+test('METAR válido simulado',async()=>{const data=await fetchMetar('MMCN',async()=>({ok:true,status:200,json:async()=>[{icaoId:'MMCN',rawOb:'MMCN TEST',temp:25}]}));assert.equal(data.temperature,25);});
+test('METAR sin datos',async()=>assert.rejects(fetchMetar('MMCN',async()=>({status:204})),{status:404}));
+test('METAR error externo',async()=>assert.rejects(fetchMetar('MMCN',async()=>{throw Error('network')}),{status:502}));
+test('login válido y contraseña incorrecta',async()=>{const bcrypt=require('bcryptjs');const password=await bcrypt.hash('DemoPassword123',4);User.findOne=async()=>({_id:id,email:'demo@example.test',password});assert.equal((await call('/auth/login','POST',{email:'demo@example.test',password:'DemoPassword123'},false)).status,200);assert.equal((await call('/auth/login','POST',{email:'demo@example.test',password:'WrongPassword123'},false)).status,401);});
+test('registro ignora rol solicitado',async()=>{let captured;User.create=async v=>{captured=v;};assert.equal((await call('/auth/register','POST',{email:'new@example.test',password:'DemoPassword123',role:'admin'},false)).status,201);assert.equal(captured.role,undefined);assert.notEqual(captured.password,'DemoPassword123');});
+test('administrador bloquea cuenta regular',async()=>{role='admin';assert.equal((await call('/admin/users/'+other,'PATCH',{disabled:true})).status,200);assert.equal((await call('/admin/users/'+id,'PATCH',{disabled:true})).status,400);role='user';assert.equal((await call('/admin/users/'+other,'PATCH',{disabled:false})).status,403);});

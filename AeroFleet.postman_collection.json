@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "AeroFleet API",
+    "name": "AeroFleet Manager 3.0 - Reto final",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -22,6 +22,14 @@
     },
     {
       "key": "id",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "targetUserId",
       "value": ""
     }
   ],
@@ -223,7 +231,7 @@
       ]
     },
     {
-      "name": "Validaci\u00f3n",
+      "name": "Validación",
       "request": {
         "method": "POST",
         "header": [
@@ -306,6 +314,160 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "METAR",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/weather/MMCN",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ICAO inválido",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/weather/1234",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuario regular sin permiso",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrador consulta usuarios",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrador bloquea cuenta de prueba",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"disabled\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrador reactiva cuenta de prueba",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"disabled\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Estado esperado\", () => pm.response.to.have.status(200));"
             ]
           }
         }

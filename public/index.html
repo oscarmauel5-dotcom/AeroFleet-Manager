@@ -8,7 +8,8 @@
 <title>AeroFleet Manager</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css?v=2">
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
+<script src="navigation.bundle.js" defer></script>
 </head>
 <body>
 <header><strong>✈ AEROFLEET <small>MANAGER</small></strong><button id="logout" hidden>Cerrar sesión</button></header>
@@ -22,10 +23,11 @@
 <button type="submit">Iniciar sesión</button><button id="register" type="button" class="secondary">Crear cuenta</button>
 </form></section>
 <section id="dashboard" hidden>
+<div id="react-navigation"></div>
 <section class="panel admin-welcome"><p class="eyebrow">CENTRO DE OPERACIONES / ADMINISTRACIÓN</p><h1 id="greeting">Bienvenido</h1><p>Bienvenido al centro de administración y supervisión de flota aérea.</p>
-<div class="admin-profile"><div class="admin-avatar">✈</div><div><strong>Administrador de flota</strong><p id="account"></p><small>Departamento de operaciones aéreas</small></div></div>
+<div class="admin-profile"><div class="admin-avatar">✈</div><div><strong id="roleLabel">Usuario de flota</strong><p id="account"></p><small>Departamento de operaciones aéreas</small></div></div>
 <div class="admin-session"><span class="active-session">● Sesión activa</span><span>Acceso autenticado</span></div><p id="clock"></p><button id="profileButton" type="button" class="secondary">Editar perfil</button>
-<form id="profileForm" hidden><label>Nombre del administrador<input id="profileName" maxlength="100" required></label><button type="submit">Guardar perfil</button></form></section>
+<form id="profileForm" hidden><label>Nombre del usuario<input id="profileName" maxlength="100" required></label><button type="submit">Guardar perfil</button></form></section>
 <div class="admin-stats">
 <article class="admin-stat"><span>Flota total</span><strong id="total">0</strong></article>
 <article class="admin-stat stat-operational"><span>Operativos</span><strong id="operational">0</strong></article>
@@ -52,5 +54,5 @@
 <button id="export" type="button" class="secondary">Exportar inventario CSV</button><div id="fleet"></div></section>
 <section class="panel"><h2>Historial de modificaciones</h2><div id="history"></div></section>
 </section><p id="message" role="status" aria-live="polite"></p></main>
-<footer>AeroFleet Manager 2.0 · Centro de administración de flota</footer>
+<footer>AeroFleet Manager 3.0 · Centro de administración de flota</footer>
 </body></html>

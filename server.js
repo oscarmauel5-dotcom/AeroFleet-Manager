@@ -26,6 +26,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const User = mongoose.model('User', new mongoose.Schema({
 
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    disabled: { type: Boolean, default: false },
     name: {
         type: String,
         default: ''
@@ -390,7 +392,7 @@ function credentials(req, res, next) {
 // AUTENTICACIÓN JWT
 // ==========================================
 
-function auth(req, res, next) {
+async function auth(req, res, next) {
 
     try {
 
@@ -412,6 +414,9 @@ function auth(req, res, next) {
             throw Error();
         }
 
+        const account = await User.findById(req.user).select('role disabled');
+        if (!account || account.disabled) throw Error();
+        req.role = account.role || 'user';
         next();
 
     } catch {
@@ -541,7 +546,7 @@ app.post('/api/auth/login', credentials, wrap(async (req, res) => {
         email: req.body.email
     });
 
-    if (!user || !await bcrypt.compare(req.body.password, user.password)) {
+    if (!user || user.disabled || !await bcrypt.compare(req.body.password, user.password)) {
 
         throw fail(401, 'Credenciales incorrectas.');
     }
@@ -572,7 +577,7 @@ app.get('/api/profile', auth, wrap(async (req, res) => {
 
     const user = await User.findById(req.user)
 
-        .select('name email airlines');
+        .select('name email airlines role');
 
     if (!user) {
 
@@ -603,7 +608,7 @@ app.put('/api/profile', auth, wrap(async (req, res) => {
             new: true
         }
 
-    ).select('name email airlines');
+    ).select('name email airlines role');
 
     if (!user) {
 
@@ -926,6 +931,50 @@ app.delete('/api/aircraft/:id', wrap(async (req, res) => {
 // MANEJO DE ERRORES
 // ==========================================
 
+
+function requireAdmin(req, res, next) {
+    if (req.role !== 'admin') return next(fail(403, 'Permisos insuficientes.'));
+    next();
+}
+app.get('/api/admin/users', auth, requireAdmin, wrap(async (req,res) => {
+    res.json(await User.find({}).select('name email role disabled createdAt').sort({email:1}).limit(500));
+}));
+app.patch('/api/admin/users/:id', auth, requireAdmin, wrap(async (req,res) => {
+    if (!mongoose.isValidObjectId(req.params.id) || typeof req.body.disabled !== 'boolean') throw fail(400,'Datos inválidos.');
+    if (String(req.user) === req.params.id) throw fail(400,'No puedes bloquear tu propia cuenta.');
+    const user = await User.findOneAndUpdate({_id:req.params.id, role:{$ne:'admin'}}, {$set:{disabled:req.body.disabled}}, {new:true}).select('name email role disabled');
+    if (!user) throw fail(404,'Usuario regular no encontrado.');
+    res.json(user);
+}));
+async function fetchMetar(code, fetcher = globalThis.fetch) {
+    if (typeof code !== 'string' || !/^[A-Z]{4}$/.test(code)) throw fail(400,'Introduce cuatro letras ICAO.');
+    let response;
+    try {
+        response = await fetcher('https://aviationweather.gov/api/data/metar?ids='+encodeURIComponent(code)+'&format=json', {signal:AbortSignal.timeout(10000),headers:{'Accept':'application/json','User-Agent':'AeroFleetManager/3.0 academic'}});
+        if (response.status === 204) throw fail(404,'No hay METAR disponible.');
+        if (!response.ok) throw Error('upstream');
+        const data = await response.json();
+        if (!Array.isArray(data)) throw Error('invalid response');
+        const m = data.find(x => x && x.icaoId === code && typeof x.rawOb === 'string');
+        if (!m) throw fail(404,'No hay METAR disponible.');
+        return {icao:code, raw:m.rawOb, temperature:m.temp ?? null, wind:m.wspd ?? null, direction:m.wdir ?? null, category:m.fltCat ?? null, observed:m.reportTime ?? null};
+    } catch(e) {
+        if (e.status === 404) throw e;
+        throw fail(502,'Servicio meteorológico no disponible. Intenta más tarde.');
+    }
+}
+const weatherCache = new Map();
+app.get('/api/weather/:icao', auth, wrap(async (req,res) => {
+    const code = req.params.icao.trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) throw fail(400,'Introduce cuatro letras ICAO.');
+    const cached = weatherCache.get(code);
+    if (cached && Date.now()-cached.time < 60000) return res.json(cached.data);
+    const data = await fetchMetar(code);
+    if (weatherCache.size >= 100) weatherCache.delete(weatherCache.keys().next().value);
+    weatherCache.set(code,{time:Date.now(),data});
+    res.json(data);
+}));
+
 app.use((req, res, next) => {
 
     next(fail(404, 'Ruta no encontrada.'));
@@ -960,7 +1009,7 @@ app.use((err, req, res, next) => {
 
             ? 'Registro duplicado.'
 
-            : status >= 500
+            : status >= 500 && status !== 502
 
             ? 'Error interno del servidor.'
 
@@ -993,13 +1042,17 @@ async function start() {
         Catalog.init()
     ]);
 
+    if (process.env.ADMIN_EMAIL) {
+        const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+        await User.updateOne({email}, {$set: {role: 'admin'}});
+    }
     const port = process.env.PORT || 3000;
 
     const server = app.listen(port, '0.0.0.0', () => {
 
         console.log('========================================');
 
-        console.log('AEROFLEET MANAGER 2.0');
+        console.log('AEROFLEET MANAGER 3.0');
 
         console.log('MongoDB conectado');
 
@@ -1028,9 +1081,11 @@ async function start() {
 }
 
 
-start().catch(error => {
+if (require.main === module) start().catch(error => {
 
     console.error('No se pudo iniciar:', error.message);
 
     process.exit(1);
 });
+
+module.exports = { app, User, Aircraft, Catalog, History, validate, auth, requireAdmin, detectManufacturer, fetchMetar };

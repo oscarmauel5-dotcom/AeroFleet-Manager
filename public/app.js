@@ -1,4 +1,4 @@
-
+﻿
 const $ = id => document.getElementById(id);
 
 let token = sessionStorage.getItem('aero-token');
@@ -7,6 +7,7 @@ let knownAircraft = [];
 let profile = {};
 let editing = null;
 let activeFilter = 'Todos';
+let fleetPage = 1;
 let autoManufacturer = '';
 
 const states = [
@@ -276,6 +277,7 @@ function show() {
     $('dashboard').hidden = !token;
 
     $('logout').hidden = !token;
+    window.dispatchEvent(new Event('aero-session'));
 }
 
 function logout() {
@@ -857,6 +859,7 @@ $('cancel').onclick = reset;
 
 function editAircraft(aircraft) {
 
+    location.hash = '/fleet';
     editing = aircraft._id;
 
     for (const field of fields) {
@@ -1313,6 +1316,7 @@ function render() {
             () => {
 
                 activeFilter = state;
+                fleetPage = 1;
 
                 render();
             }
@@ -1420,10 +1424,14 @@ function render() {
         return;
     }
 
-    for (const aircraft of filtered) {
-
-        fleet.append(createAircraftRow(aircraft));
-    }
+    const pages = Math.max(1, Math.ceil(filtered.length / 20));
+    fleetPage = Math.min(fleetPage, pages);
+    for (const aircraft of filtered.slice((fleetPage-1)*20, fleetPage*20)) fleet.append(createAircraftRow(aircraft));
+    const pager = el('div', undefined, 'fleet-tabs');
+    const prev = button('Anterior', () => {fleetPage--; render();});
+    const next = button('Siguiente', () => {fleetPage++; render();});
+    prev.disabled = fleetPage <= 1; next.disabled = fleetPage >= pages;
+    pager.append(prev, el('span', ` Página ${fleetPage} de ${pages} `), next); fleet.append(pager);
 }
 
 for (const id of [
@@ -1438,9 +1446,9 @@ for (const id of [
 
 ]) {
 
-    $(id).addEventListener('input', render);
+    $(id).addEventListener('input', () => {fleetPage=1;render();});
 
-    $(id).addEventListener('change', render);
+    $(id).addEventListener('change', () => {fleetPage=1;render();});
 }
 
 
@@ -1603,6 +1611,8 @@ async function load() {
 async function init() {
 
     profile = await api('/profile');
+    window.dispatchEvent(new Event('aero-session'));
+    $('roleLabel').textContent = profile.role === 'admin' ? 'Administrador del sistema' : 'Usuario de flota';
 
     await load();
 }
